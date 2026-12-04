@@ -1,0 +1,7 @@
+{
+  "Dump to file": {
+    "prefix": "dump",
+    "body": "<cfset theFileName = 'c:\\500s\\_$1' & LSDateFormat(now(), 'ddmmyy') & '_' & LSTimeFormat(now(), 'HHmmss')& '.html'>\n<cfdump var='#$2#' hide='true' output='#theFileName#' format='html'>",
+    "description": "Dump to file"
+  }
+}

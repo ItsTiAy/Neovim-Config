@@ -28,6 +28,18 @@ nmap('<Esc>', '<cmd>nohlsearch<CR>', 'Clear search highlight')
 
 tmap('<Esc>', '<C-\\><C-n>', 'Exit terminal mode')
 
+vim.api.nvim_create_user_command('SassWatch', function()
+  local buf = vim.api.nvim_create_buf(true, false)
+
+  vim.api.nvim_buf_call(buf, function()
+    vim.fn.jobstart({ 'sass', '--watch', 'scss/custom.scss', 'css/custom.css' }, {
+      term = true,
+    })
+  end)
+
+  print 'Sass is watching for changes.'
+end, {})
+
 -- Many general mappings are created by 'mini.basics'. See 'plugin/30_mini.lua'
 
 -- stylua: ignore start

@@ -27,17 +27,18 @@
 local now, now_if_args, later = Config.now, Config.now_if_args, Config.later
 
 -- Step one ===================================================================
--- Enable 'miniwinter' color scheme. It comes with 'mini.nvim' and uses 'mini.hues'.
+-- Enable 'minischeme' color scheme. It comes with 'mini.nvim' and uses 'mini.hues'.
 --
 -- See also:
 -- - `:h mini.nvim-color-schemes` - list of other color schemes
 -- - `:h MiniHues-examples` - how to define highlighting with 'mini.hues'
 -- - 'plugin/40_plugins.lua' honorable mentions - other good color schemes
 now(function()
-  vim.cmd 'colorscheme miniwinter'
+  vim.cmd 'colorscheme minischeme'
 end)
 
 -- You can try these other 'mini.hues'-based color schemes (uncomment with `gcc`):
+-- now(function() vim.cmd('colorscheme miniwinter') end)
 -- now(function() vim.cmd('colorscheme minispring') end)
 -- now(function() vim.cmd('colorscheme minisummer') end)
 -- now(function() vim.cmd('colorscheme miniautumn') end)
@@ -126,14 +127,37 @@ now(function()
       local version = vim.version()
       local version_str = string.format('v%d.%d.%d', version.major, version.minor, version.patch)
       return table.concat({
-        '                    │ ╲ ││',
-        '                    ││╲╲││',
-        '                    ││ ╲ │',
-        '',
-        '                 NVIM ' .. version_str,
+        -- '                    │ ╲ ││',
+        -- '                    ││╲╲││',
+        -- '                    ││ ╲ │',
+        -- '',
+        [[                                                                     ]],
+        [[                                                                   ]],
+        [[      ████ ██████           █████      ██                    ]],
+        [[     ███████████             █████                  ]] .. version_str,
+        [[     █████████ ███████████████████ ███   ███████████  ]],
+        [[    █████████  ███    █████████████ █████ ██████████████  ]],
+        [[   █████████ ██████████ █████████ █████ █████ ████ █████  ]],
+        [[ ███████████ ███    ███ █████████ █████ █████ ████ █████ ]],
+        [[██████  █████████████████████ ████ █████ █████ ████ ██████]],
       }, '\n')
     end,
   }
+end)
+
+-- Statuscolumn. Sets `:h 'statuscolumn'` for improved window's left column.
+-- Example usage:
+-- - Shows differently in active and inactive windows. By default, with separator
+--   and dimmed respectively.
+-- - Reorders main sections (line number, folds, and signs) for a more efficient
+--   use of space.
+-- - Shows extra indication for virtual and wrapped lines.
+--
+-- See also:
+-- - `:h MiniStatuscolumn.config` - general overview of available configuration.
+-- - `:h MiniStatuscolumn.gen_content.main()` - simplified content customization.
+now(function()
+  require('mini.statuscolumn').setup()
 end)
 
 -- Statusline. Sets `:h 'statusline'` to show more info in a line below window.
@@ -774,6 +798,8 @@ later(function()
     plaintex = latex_patterns,
     -- Recognize special injected language of markdown tree-sitter parser
     markdown_inline = { 'markdown.json' },
+
+    cfml = { 'cf.json', '**/cf.json' },
   }
 
   local snippets = require 'mini.snippets'
@@ -790,7 +816,7 @@ later(function()
   -- By default snippets available at cursor are not shown as candidates in
   -- 'mini.completion' menu. This requires a dedicated in-process LSP server
   -- that will provide them. To have that, uncomment next line (use `gcc`).
-  -- MiniSnippets.start_lsp_server()
+  MiniSnippets.start_lsp_server()
 end)
 
 -- Split and join arguments (regions inside brackets between allowed separators).

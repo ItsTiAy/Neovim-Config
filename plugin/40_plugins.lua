@@ -49,6 +49,18 @@ now_if_args(function()
     'https://github.com/nvim-treesitter/nvim-treesitter-textobjects',
   }
 
+  local parsers = require 'nvim-treesitter.parsers'
+  local configs = parsers.get_parser_configs and parsers.get_parser_configs() or parsers
+
+  configs.cfml = {
+    install_info = {
+      url = 'https://github.com/cfmleditor/tree-sitter-cfml',
+      revision = '24051c091c9c1a69b36914533aee7aa3286d5526',
+      location = 'cfml',
+      queries = 'cfml/queries',
+    },
+  }
+
   -- Define languages which will have parsers installed and auto enabled
   -- After changing this, restart Neovim once to install necessary parsers. Wait
   -- for the installation to finish before opening a file for added language(s).
@@ -62,16 +74,20 @@ now_if_args(function()
     'xml',
     'javascript',
     'typescript',
+    'cfml',
     -- Add here more languages with which you want to use tree-sitter
     -- To see available languages:
     -- - Execute `:=require('nvim-treesitter').get_available()`
     -- - Visit 'SUPPORTED_LANGUAGES.md' file at
     --   https://github.com/nvim-treesitter/nvim-treesitter/blob/main
   }
+
   local isnt_installed = function(lang)
     return #vim.api.nvim_get_runtime_file('parser/' .. lang .. '.*', false) == 0
   end
+
   local to_install = vim.tbl_filter(isnt_installed, languages)
+
   if #to_install > 0 then
     require('nvim-treesitter').install(to_install)
   end
@@ -83,11 +99,14 @@ now_if_args(function()
       table.insert(filetypes, ft)
     end
   end
+
   local ts_start = function(ev)
     vim.treesitter.start(ev.buf)
   end
   Config.new_autocmd('FileType', filetypes, ts_start, 'Start tree-sitter')
 end)
+
+vim.treesitter.language.register('cfml', { 'cf' })
 
 -- Language servers ===========================================================
 
@@ -145,22 +164,27 @@ later(function()
       lua = { 'stylua' },
       css = { 'stylelint', 'prettierd' },
       scss = { 'stylelint', 'prettierd' },
+      sass = { 'stylelint', 'prettierd' },
+      less = { 'stylelint', 'prettierd' },
       html = { 'prettierd' },
       javascript = { 'prettierd' },
       typescript = { 'prettierd' },
       json = { 'prettierd' },
       yaml = { 'prettierd' },
       markdown = { 'prettierd' },
+      sql = { 'sleek' },
+    },
+    formatters = {
+      stylelint = {
+        prepend_args = {
+          '--config',
+          vim.uv.os_homedir() .. '/.stylelint/stylelint.config.mjs',
+        },
+      },
     },
     format_on_save = {
       lsp_format = 'fallback',
       timeout_ms = 5000,
-    },
-    formatters = {
-      stylelint = {
-        args = { '--fix', '--config', vim.fn.stdpath 'config' .. '/stylelint.config.js', '--stdin-filename', '$FILENAME', '--stdin' },
-        stdin = true,
-      },
     },
   }
 end)
@@ -180,14 +204,6 @@ end)
 
 -- Honorable mentions =========================================================
 
--- 'mason-org/mason.nvim' (a.k.a. "Mason") is a great tool (package manager) for
--- installing external language servers, formatters, and linters. It provides
--- a unified interface for installing, updating, and deleting such programs.
---
--- The caveat is that these programs will be set up to be mostly used inside Neovim.
--- If you need them to work elsewhere, consider using other package managers.
---
--- You can use it like so:
 now_if_args(function()
   add {
     'https://github.com/mason-org/mason.nvim',
@@ -198,21 +214,53 @@ now_if_args(function()
   require('mason-lspconfig').setup()
   require('mason-tool-installer').setup {
     ensure_installed = {
+      -- Formatters
+      'sleek',
       'stylua',
       'prettierd',
-      'stylelint',
-      'lua_ls',
+
+      -- LSPs
       'css-lsp',
       'html-lsp',
+      'lua_ls',
+      'postgres_lsp',
       'vtsls',
+
+      -- Linters
+      'stylelint',
     },
   }
+end)
+
+now_if_args(function()
+  add { 'https://github.com/mfussenegger/nvim-lint' }
+
+  local lint = require 'lint'
+
+  lint.linters_by_ft = {
+    css = { 'stylelint' },
+    sass = { 'stylelint' },
+    scss = { 'stylelint' },
+    less = { 'stylelint' },
+  }
+
+  lint.linters.stylelint.args = vim.list_extend({
+    '--config',
+    vim.uv.os_homedir() .. '/.stylelint/stylelint.config.mjs',
+  }, lint.linters.stylelint.args)
+
+  -- vim.api.nvim_create_autocmd({ 'BufWritePost', 'InsertLeave', 'BufReadPost' }, {
+  --   callback = function()
+  --     lint.try_lint()
+  --   end,
+  -- })
 end)
 
 later(function()
   add {
     'https://github.com/neogitorg/neogit',
     'https://github.com/nvim-lua/plenary.nvim',
+    'https://github.com/sindrets/diffview.nvim',
   }
 
   require('neogit').setup {
@@ -236,14 +284,15 @@ end)
 -- Beautiful, usable, well maintained color schemes outside of 'mini.nvim' and
 -- have full support of its highlight groups. Use if you don't like 'miniwinter'
 -- enabled in 'plugin/30_mini.lua' or other suggested 'mini.hues' based ones.
--- Config.now(function()
---  -- Install only those that you need
---  add({
---    'https://github.com/sainnhe/everforest',
---    'https://github.com/Shatur/neovim-ayu',
---    'https://github.com/ellisonleao/gruvbox.nvim',
---  })
---
---   -- Enable only one
---   vim.cmd('color everforest')
--- end)
+Config.now(function()
+  -- Install only those that you need
+  add {
+    'https://github.com/Shatur/neovim-ayu',
+    -- 'https://github.com/sainnhe/everforest',
+    -- 'https://github.com/ellisonleao/gruvbox.nvim',
+    -- 'https://github.com/catppuccin/nvim',
+  }
+
+  -- Enable only one
+  vim.cmd 'color ayu-mirage'
+end)
